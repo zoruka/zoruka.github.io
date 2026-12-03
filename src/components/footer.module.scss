@@ -1,35 +1,63 @@
 .container {
-  flex: 1;
-  min-height: 60px;
-  position: relative;
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  overflow: hidden;
-  width: 100%;
-  background-color: var(--blue);
-  font-size: 0.6rem;
-
-  &::after {
-    content: ' ';
-    width: 200%;
-    position: absolute;
-    top: 0;
-    border-top: 1px dashed var(--light);
-    animation: move-dashes 10s infinite linear;
+  gap: 32px;
+  padding: 48px 0 40px;
+}
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.message h2 {
+  font:
+    400 16px/26px var(--font-press-start),
+    monospace;
+  color: var(--blue);
+}
+.message p {
+  font-size: 18px;
+  line-height: 28px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.actions .github {
+  color: #000;
+}
+.actions .contact {
+  padding: 16px 24px;
+  background: var(--blue);
+  color: #fff;
+  white-space: nowrap;
+}
+.actions .contact:hover {
+  background: var(--link);
+  text-decoration: none;
+}
+@media (max-width: 900px) {
+  .container {
+    flex-direction: column;
+    align-items: flex-start;
   }
-
-  a {
-    color: var(--light);
-    margin-left: 8px;
+}
+@media (max-width: 700px) {
+  .container {
+    gap: 24px;
+    padding: 32px 0 40px;
   }
-
-  @keyframes move-dashes {
-    from {
-      left: -50%;
-    }
-    to {
-      left: 0%;
-    }
+  .actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .actions a {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
   }
 }

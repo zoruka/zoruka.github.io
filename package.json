@@ -9,12 +9,11 @@
     "class-variance-authority": "^0.7.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-markdown": "^9.0.1",
     "react-server-dom-webpack": "^19.2.7",
-    "vinext": "^1.0.0-beta.0",
-    "yaml": "^2.4.5"
+    "vinext": "^1.0.0-beta.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -31,6 +30,9 @@
   "scripts": {
     "dev": "vinext dev",
     "build": "vinext build",
+    "typecheck": "tsc --noEmit",
+    "preview": "serve dist/client",
+    "test:e2e": "playwright test",
     "start": "yarn build && serve dist/client",
     "deploy": "yarn build && node deploy.js"
   },

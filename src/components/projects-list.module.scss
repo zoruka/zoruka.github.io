@@ -1,52 +1,222 @@
-.container {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.5rem;
-
-  width: 100%;
-  max-width: 30rem;
-  margin: 1rem 0;
+.project {
+  display: flex;
+  gap: 40px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--line);
 }
-
-.image {
-  flex-shrink: 0;
-  height: 4rem;
-  width: 6rem;
-  border: 1px solid var(--dark);
+.project:first-child {
+  padding-top: 0;
 }
-
-.data {
+.content {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  text-align: center;
-  justify-content: center;
-  gap: 0.4rem;
+  gap: 16px;
 }
-
 .heading {
-  font-size: 0.8rem;
-  line-height: 1rem;
-  margin: 0rem 0px;
-  color: var(--dark);
-  text-wrap: wrap;
-
-  a {
-    color: var(--dark);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.category,
+.stack {
+  font:
+    400 13px/20px var(--font-mono),
+    monospace;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.title :is(h1, h2) {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  color: #000;
+}
+.role {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 24px;
+}
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lead {
+  color: #000;
+  font-size: 19px;
+  line-height: 30px;
+  font-weight: 500;
+}
+.body {
+  max-width: 640px;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--muted);
+}
+.contributions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 800px;
+  padding: 8px 0;
+  margin: 0;
+  list-style: none;
+  font-size: 17px;
+  line-height: 28px;
+}
+.contributions li {
+  position: relative;
+  padding-left: 20px;
+}
+.contributions li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 4px;
+  height: 4px;
+  background: var(--blue);
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex: 0 0 200px;
+  padding-top: 28px;
+}
+.badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: fit-content;
+  padding: 3px 7px;
+  border-radius: 2px;
+  font:
+    400 11px/16px var(--font-mono),
+    monospace;
+  letter-spacing: 0.02em;
+  color: var(--link);
+}
+.additional {
+  padding-bottom: 48px;
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+.row:hover h2 {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rowTitle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  flex: 0 0 256px;
+}
+.rowTitle h2 {
+  color: #000;
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 500;
+}
+.rowDescription {
+  flex: 1;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 26px;
+}
+.rowDates {
+  flex: 0 0 136px;
+  color: var(--muted);
+  font:
+    400 13px/20px var(--font-mono),
+    monospace;
+  text-align: right;
+}
+.rowArrow {
+  display: flex;
+  justify-content: flex-end;
+  flex: 0 0 24px;
+  color: var(--link);
+}
+@media (max-width: 900px) {
+  .actions {
+    flex-basis: 160px;
+  }
+  .rowTitle {
+    flex-basis: 210px;
+  }
+  .rowDates {
+    flex-basis: 90px;
   }
 }
-
-.role {
-  font-size: 0.8rem;
-  font-family: var(--font-mono);
-}
-
-.stack {
-  font-size: 0.8em;
-  font-family: var(--font-mono);
-  opacity: 0.5;
-}
-
-.description {
-  grid-column: span 2;
-  padding: 0;
+@media (max-width: 700px) {
+  .project {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 0;
+    gap: 16px;
+  }
+  .title :is(h1, h2) {
+    font-size: 28px;
+    line-height: 36px;
+  }
+  .lead {
+    font-size: 18px;
+    line-height: 28px;
+  }
+  .body,
+  .contributions {
+    font-size: 16px;
+    line-height: 26px;
+  }
+  .actions {
+    width: 100%;
+    flex: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    padding: 0;
+  }
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .rowTitle {
+    flex-basis: auto;
+    padding-right: 44px;
+  }
+  .rowDates {
+    flex-basis: auto;
+    text-align: left;
+  }
+  .rowArrow {
+    position: absolute;
+    top: 20px;
+    right: 0;
+    width: 32px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
 }

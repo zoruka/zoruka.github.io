@@ -1,45 +1,82 @@
+import { projects, additionalProjects } from '@/config/portfolio';
+import { ExternalArrow, ExternalLink } from './external-link';
+import { AnimatedBorder } from './animated-border';
 import styles from './projects-list.module.scss';
 
-export type Project = {
-  title?: string;
-  description: string;
-  date: string;
-  role: string;
-  stack: string[];
-  url: string;
-  repository?: string;
-};
+const OpenSource = () => (
+  <span className={styles.badge}>
+    OPEN SOURCE
+    <AnimatedBorder />
+  </span>
+);
 
-export type ProjectsListProps = {
-  projects: Project[];
-};
-
-export const ProjectsList: React.FC<ProjectsListProps> = ({ projects }) => {
-  return projects.map(
-    ({ title, description, role, date, stack, url, repository }) => (
-      <div className={styles.container} key={`${url}-${date}`}>
-        <div className={styles.data}>
-          <h2 className={styles.heading}>
-            <a href={url} target="_blank">
-              {title || new URL(url).hostname}
-            </a>
-          </h2>
-          <span className={styles.role}>{role}</span>
-          <span className={styles.stack}>{stack.join(', ')}</span>
-          <span className={styles.stack}>
-            {date}
-            {repository && (
-              <>
-                &nbsp;-&nbsp;
-                <a href={repository} target="_blank">
-                  Code
-                </a>
-              </>
+export const ProjectsList = () => (
+  <>
+    <div className={styles.featured}>
+      {projects.map((project, index) => (
+        <article className={styles.project} key={project.title}>
+          <div className={styles.content}>
+            <header className={styles.heading}>
+              <p className={styles.category}>{project.category}</p>
+              <div className={styles.title}>
+                {index === 0 ? (
+                  <h1>{project.title}</h1>
+                ) : (
+                  <h2>{project.title}</h2>
+                )}
+                {project.openSource && <OpenSource />}
+              </div>
+              <p className={styles.role}>
+                {project.role} · {project.dates}
+              </p>
+            </header>
+            <div className={styles.description}>
+              <p className={styles.lead}>{project.lead}</p>
+              <p className={styles.body}>{project.description}</p>
+            </div>
+            {project.contributions && (
+              <ul className={styles.contributions}>
+                {project.contributions.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
             )}
+            <p className={styles.stack}>{project.stack.join(' · ')}</p>
+          </div>
+          <div className={styles.actions}>
+            {project.links.map((link) => (
+              <ExternalLink
+                key={link.url}
+                href={link.url}
+                aria-label={`${link.label}: ${project.title}`}
+              >
+                {link.label}
+              </ExternalLink>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+    <div className={styles.additional}>
+      {additionalProjects.map((project) => (
+        <a
+          className={styles.row}
+          href={project.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          key={project.title}
+        >
+          <div className={styles.rowTitle}>
+            <h2>{project.title}</h2>
+            {project.openSource && <OpenSource />}
+          </div>
+          <p className={styles.rowDescription}>{project.description}</p>
+          <p className={styles.rowDates}>{project.dates}</p>
+          <span className={styles.rowArrow}>
+            <ExternalArrow />
           </span>
-        </div>
-        <p className={styles.description}>{description}</p>
-      </div>
-    )
-  );
-};
+        </a>
+      ))}
+    </div>
+  </>
+);

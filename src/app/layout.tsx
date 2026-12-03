@@ -1,29 +1,10 @@
 import './globals.scss';
 import type { Metadata } from 'next';
-import { Press_Start_2P, DM_Sans, DM_Mono } from 'next/font/google';
-import { cn } from '@/utils';
-
-const pressStart = Press_Start_2P({
-  weight: '400',
-  subsets: ['latin-ext'],
-  variable: '--font-press-start',
-});
-
-const dmSans = DM_Sans({
-  weight: ['200', '500', '700'],
-  subsets: ['latin-ext'],
-  variable: '--font-sans',
-});
-
-const dmMono = DM_Mono({
-  weight: ['400', '500'],
-  subsets: ['latin-ext'],
-  variable: '--font-mono',
-});
 
 export const metadata: Metadata = {
-  title: 'Hello World!',
-  description: "Zoruka's web page.",
+  title: 'Felipe Mendes · Software Engineer',
+  description:
+    'Software Engineer building systems and products. Explore my experience, backend infrastructure work, and personal projects.',
 };
 
 export default function RootLayout({
@@ -32,12 +13,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html>
-      <body
-        className={cn(pressStart.variable, dmSans.variable, dmMono.variable)}
-      >
-        {children}
-      </body>
+    <html lang="en">
+      <head>
+        {['press-start-2p-latin', 'dm-sans-latin', 'dm-mono-latin'].map(
+          (font) => (
+            <link
+              key={font}
+              rel="preload"
+              href={`/fonts/${font}.woff2`}
+              as="font"
+              type="font/woff2"
+              crossOrigin="anonymous"
+            />
+          ),
+        )}
+      </head>
+      <body>{children}</body>
     </html>
   );
 }

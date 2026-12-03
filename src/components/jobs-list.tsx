@@ -1,30 +1,32 @@
+import { jobs } from '@/config/portfolio';
+import { ExternalLink } from './external-link';
 import styles from './jobs-list.module.scss';
 
-export type Job = {
-  title: string;
-  subtitle: string;
-  description: string;
-  link: string;
-  company: string;
-};
-
-export type JobsListProps = {
-  jobs: Job[];
-};
-
-export const JobsList: React.FC<JobsListProps> = ({ jobs }) => {
-  return jobs.map(({ title, subtitle, description, link, company }) => (
-    <div className={styles.container} key={`${company}-${subtitle}`}>
-      <div className={styles.header}>
-        <h2 className={styles.heading}>
-          {title}&nbsp;-&nbsp;
-          <a href={link} target="_blank">
-            {company}
-          </a>
-        </h2>
-        <span className={styles.subtitle}>{subtitle}</span>
-      </div>
-      <p>{description}</p>
-    </div>
-  ));
-};
+export const JobsList = () => (
+  <div className={styles.list}>
+    {jobs.map((job) => (
+      <article className={styles.job} key={job.company}>
+        <p className={styles.dates}>{job.dates}</p>
+        <div className={styles.details}>
+          <div className={styles.heading}>
+            <h3>
+              <ExternalLink href={job.url} className={styles.company}>
+                {job.company}
+              </ExternalLink>
+            </h3>
+            <p className={styles.role}>{job.role}</p>
+          </div>
+          <p className={styles.location}>{job.location}</p>
+          <p className={styles.description}>
+            {job.description.map((line, index) => (
+              <span key={line}>
+                {index > 0 && <br />}
+                {line}
+              </span>
+            ))}
+          </p>
+        </div>
+      </article>
+    ))}
+  </div>
+);

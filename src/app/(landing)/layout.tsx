@@ -1,4 +1,4 @@
-import { Pager } from '@/components';
+import { Pager } from '@/components/pager';
 import { routes } from '@/config/routes';
 import { ProfileFragment } from '@/fragments';
 
@@ -8,17 +8,14 @@ export default function LandingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
-      <ProfileFragment />
-      <Pager
-        tabs={[
-          { route: routes.home(), label: 'About' },
-          { route: routes.projects(), label: 'Projects' },
-          { route: routes.blog.list(), label: 'Blog' },
-        ]}
-      >
-        {children}
-      </Pager>
-    </>
+    <Pager
+      profile={<ProfileFragment />}
+      tabs={[
+        { route: routes.about(), label: 'About' },
+        { route: routes.projects(), label: 'Projects' },
+      ]}
+    >
+      {children}
+    </Pager>
   );
 }

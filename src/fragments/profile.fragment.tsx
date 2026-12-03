@@ -1,43 +1,23 @@
 import { getLevel } from '@/utils';
-import {
-  IconLink,
-  Layout,
-  ProfileAvatar,
-  ProfileData,
-  TalkBalloon,
-} from '../components';
+import { links } from '@/config/portfolio';
+import { IconLink } from '@/components/icon-link';
+import { ProfileAvatar } from '@/components/profile-avatar';
+import { ProfileData } from '@/components/profile-data';
+import { TalkBalloon } from '@/components/talk-balloon';
 import styles from './profile.module.scss';
 
-export const ProfileFragment = () => {
-  return (
-    <Layout theme="dark" className={styles.layout}>
-      <TalkBalloon>Hello World!</TalkBalloon>
-      <ProfileAvatar />
-
-      {Object.entries(Profile).map(([label, data]) => (
-        <ProfileData label={label} key={label}>
-          {data}
-        </ProfileData>
-      ))}
-
-      <ProfileData label="Find Me">
-        <IconLink href={Links.github} icon="GitHub" key="github" />
-        <IconLink href={Links.twitter} icon="Twitter" key="twitter" />
-        <IconLink href={Links.linkedIn} icon="LinkedIn" key="linkedin" />
-      </ProfileData>
-    </Layout>
-  );
-};
-
-const Profile = {
-  name: 'Felipe Mendes',
-  level: `${getLevel()}`,
-  profession: 'Software Engineer',
-  location: 'Brazil',
-};
-
-const Links = {
-  github: 'https://github.com/zoruka',
-  twitter: 'https://twitter.com/_zoruka',
-  linkedIn: 'https://www.linkedin.com/in/felipejmendes',
-};
+export const ProfileFragment = () => (
+  <section className={styles.card} aria-label="Felipe Mendes profile">
+    <TalkBalloon>Hello World!</TalkBalloon>
+    <ProfileAvatar />
+    <ProfileData label="Name">Felipe Mendes</ProfileData>
+    <ProfileData label="Level">{getLevel()}</ProfileData>
+    <ProfileData label="Profession">Software Engineer</ProfileData>
+    <ProfileData label="Location">Brazil</ProfileData>
+    <ProfileData label="Find me">
+      <IconLink href={links.github} icon="GitHub" />
+      <IconLink href={links.twitter} icon="Twitter" />
+      <IconLink href={links.linkedIn} icon="LinkedIn" />
+    </ProfileData>
+  </section>
+);

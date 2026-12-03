@@ -1,127 +1,222 @@
 'use client';
 
-import { VariantProps, cva } from 'class-variance-authority';
-import styles from './pager.module.scss';
-import React, { useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { isSamePath } from '@/utils';
+import { Footer } from './footer';
+import { cn } from '@/utils';
+import styles from './pager.module.scss';
 
-type TabParams = {
-  route: string;
-  label: React.ReactNode;
-};
+type Tab = { route: string; label: string };
+type PagerProps = { children: ReactNode; profile: ReactNode; tabs: Tab[] };
 
-export type PagerProps = React.HTMLAttributes<HTMLDivElement> & {
-  tabs: TabParams[];
-};
-
-export const Pager: React.FC<PagerProps> = ({ children, tabs }) => {
-  const pathname = usePathname() ?? '';
+export const Pager = ({ children, profile, tabs }: PagerProps) => {
+  const pathname = (usePathname() ?? '/').replace(/\/$/, '') || '/';
   const router = useRouter();
-  const [open, setOpen] = useState(() => pathname !== '/');
-  const pagerRef = useRef<HTMLDivElement>(null);
-  const contentWrapperRef = useRef<HTMLDivElement>(null);
+  const archiveRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
+  const animationRef = useRef(0);
+  const animationTargetRef = useRef<number | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const initializedRef = useRef(false);
+  const focusAfterNavigation = useRef(false);
+  const [profileCovered, setProfileCovered] = useState(false);
 
-  const resetContentScroll = () => {
-    contentWrapperRef.current?.scrollTo(0, 0);
-  };
+  const cancelScroll = useCallback(() => {
+    cancelAnimationFrame(animationRef.current);
+    clearTimeout(timerRef.current);
+    animationTargetRef.current = null;
+  }, []);
+
+  const folderPosition = useCallback(() => {
+    const top = navRef.current
+      ? parseFloat(getComputedStyle(navRef.current).scrollMarginTop) || 0
+      : 0;
+    return Math.max(0, (archiveRef.current?.offsetTop ?? 0) - top);
+  }, []);
+
+  const scrollToPosition = useCallback(
+    (target: number, focusContent = false) => {
+      cancelScroll();
+      animationTargetRef.current = target;
+      const finish = () => {
+        animationTargetRef.current = null;
+        if (focusContent) contentRef.current?.focus({ preventScroll: true });
+      };
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.scrollTo(0, target);
+        finish();
+        return;
+      }
+      const start = window.scrollY;
+      const startedAt = performance.now();
+      const step = (now: number) => {
+        const progress = Math.min((now - startedAt) / 500, 1);
+        const eased =
+          progress < 0.5
+            ? 2 * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        window.scrollTo(0, start + (target - start) * eased);
+        if (progress < 1) animationRef.current = requestAnimationFrame(step);
+        else finish();
+      };
+      animationRef.current = requestAnimationFrame(step);
+    },
+    [cancelScroll],
+  );
 
   useEffect(() => {
-    // Handle the initial state
-    if (pathname !== '/') {
-      setOpen(true);
-    }
+    const previousRestoration = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    const updateVisibility = () =>
+      setProfileCovered(window.scrollY >= folderPosition() - 1);
 
-    const handleClickOutside = (e: MouseEvent) => {
-      if (pagerRef.current && !pagerRef.current.contains(e.target as Node)) {
-        setOpen(false);
+    // Only the profile/folder boundary snaps. Reading within a folder uses
+    // native scrolling. Repeated events must not restart the same animation.
+    const snapAtBoundary = (delta: number) => {
+      const position = folderPosition();
+      const y = window.scrollY;
+      let target: number | null = null;
+      if (delta > 0 && y < position - 1) target = position;
+      if (delta < 0 && y > 0 && y + delta <= position + 1) target = 0;
+      if (target === null) return false;
+      if (animationTargetRef.current !== target) scrollToPosition(target);
+      return true;
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY))
+        return;
+      const unit =
+        event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
+      if (snapAtBoundary(event.deltaY * unit)) event.preventDefault();
+      else cancelScroll();
+    };
+
+    let touch: {
+      x: number;
+      y: number;
+      lastY: number;
+      captured: boolean;
+    } | null = null;
+    const handleTouchStart = (event: TouchEvent) => {
+      cancelScroll();
+      const point = event.touches[0];
+      touch =
+        event.touches.length === 1
+          ? {
+              x: point.clientX,
+              y: point.clientY,
+              lastY: point.clientY,
+              captured: false,
+            }
+          : null;
+    };
+    const handleTouchMove = (event: TouchEvent) => {
+      if (!touch || event.touches.length !== 1) return;
+      if (touch.captured) {
+        event.preventDefault();
+        return;
+      }
+      const point = event.touches[0];
+      const vertical = touch.y - point.clientY;
+      const delta = touch.lastY - point.clientY;
+      touch.lastY = point.clientY;
+      if (
+        Math.abs(vertical) < 8 ||
+        Math.abs(vertical) <= Math.abs(point.clientX - touch.x)
+      )
+        return;
+      if (snapAtBoundary(delta)) {
+        touch.captured = true;
+        event.preventDefault();
       }
     };
-
-    document.addEventListener('click', handleClickOutside);
-
-    resetContentScroll();
-    requestAnimationFrame(resetContentScroll);
-
-    return () => {
-      document.removeEventListener('click', handleClickOutside);
+    const handleTouchEnd = () => {
+      touch = null;
     };
-  }, [pathname]);
+
+    const handleKeyboard = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      )
+        return;
+      const element = event.target as HTMLElement;
+      if (
+        element.closest(
+          'input, textarea, select, button, [contenteditable="true"]',
+        )
+      )
+        return;
+      const down =
+        ['ArrowDown', 'PageDown'].includes(event.key) ||
+        (event.key === ' ' && !event.shiftKey);
+      const up =
+        ['ArrowUp', 'PageUp'].includes(event.key) ||
+        (event.key === ' ' && event.shiftKey);
+      if (!down && !up) {
+        if (event.key === 'Home' || event.key === 'End') cancelScroll();
+        return;
+      }
+      const distance = event.key.startsWith('Arrow') ? 40 : innerHeight;
+      if (snapAtBoundary(down ? distance : -distance)) event.preventDefault();
+      else cancelScroll();
+    };
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility);
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('touchend', handleTouchEnd);
+    window.addEventListener('touchcancel', handleTouchEnd);
+    window.addEventListener('keydown', handleKeyboard);
+    updateVisibility();
+    return () => {
+      cancelScroll();
+      history.scrollRestoration = previousRestoration;
+      window.removeEventListener('scroll', updateVisibility);
+      window.removeEventListener('resize', updateVisibility);
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('touchcancel', handleTouchEnd);
+      window.removeEventListener('keydown', handleKeyboard);
+    };
+  }, [cancelScroll, folderPosition, scrollToPosition]);
 
   useEffect(() => {
-    // Handle the scroll behavior
-    if (!contentWrapperRef.current) return;
-
-    if (open) {
-      contentWrapperRef.current.focus();
-
-      const handleWheel = (event: WheelEvent) => {
-        if (event.deltaY < -30 && contentWrapperRef.current?.scrollTop === 0) {
-          setOpen(false);
-        }
-      };
-
-      const pos = { y: 0 };
-      const handleTouchStart = (event: TouchEvent) => {
-        pos.y = event.touches[0].clientY;
-      };
-      const handleTouchEnd = (event: TouchEvent) => {
-        if (!contentWrapperRef.current) return;
-
-        console.log(
-          contentWrapperRef.current.scrollTop,
-          pos.y,
-          event.changedTouches[0].clientY
-        );
-
-        if (
-          event.changedTouches[0].clientY > pos.y &&
-          contentWrapperRef.current.scrollTop <= 0
-        ) {
-          setOpen(false);
-        }
-      };
-
-      contentWrapperRef.current.addEventListener('wheel', handleWheel);
-      window.addEventListener('touchstart', handleTouchStart);
-      window.addEventListener('touchend', handleTouchEnd);
-      return () => {
-        contentWrapperRef.current?.removeEventListener('wheel', handleWheel);
-        window.removeEventListener('touchstart', handleTouchStart);
-        window.removeEventListener('touchend', handleTouchEnd);
-      };
+    // Selection follows the route. Scrolling back never retriggers route entry.
+    const firstEntry = !initializedRef.current;
+    initializedRef.current = true;
+    if (firstEntry) window.scrollTo(0, 0);
+    const shouldFocus = focusAfterNavigation.current;
+    focusAfterNavigation.current = false;
+    if (pathname === '/') {
+      if (!firstEntry) scrollToPosition(0);
     } else {
-      const handleScroll = (event: WheelEvent) => {
-        if (event.deltaY > 30 && window.scrollY === 0) {
-          setOpen(true);
-        }
-      };
-
-      const pos = { y: 0 };
-      const handleTouchStart = (event: TouchEvent) => {
-        pos.y = event.touches[0].clientY;
-      };
-      const handleTouchEnd = (event: TouchEvent) => {
-        if (event.changedTouches[0].clientY < pos.y) {
-          setOpen(true);
-        }
-      };
-
-      window.addEventListener('wheel', handleScroll);
-      window.addEventListener('touchstart', handleTouchStart);
-      window.addEventListener('touchend', handleTouchEnd);
-
-      return () => {
-        window.removeEventListener('wheel', handleScroll);
-        window.removeEventListener('touchstart', handleTouchStart);
-        window.removeEventListener('touchend', handleTouchEnd);
-      };
+      // Leave the profile visible for the first paint before opening its folder.
+      timerRef.current = setTimeout(
+        () => scrollToPosition(folderPosition(), shouldFocus),
+        firstEntry ? 180 : 0,
+      );
     }
-  }, [open, contentWrapperRef]);
+    return cancelScroll;
+  }, [pathname, cancelScroll, folderPosition, scrollToPosition]);
 
-  const handleTabSwitch = (
+  const handleTabClick = (
+    event: MouseEvent<HTMLAnchorElement>,
     route: string,
-    event: React.MouseEvent<HTMLAnchorElement>
   ) => {
     if (
       event.defaultPrevented ||
@@ -130,83 +225,71 @@ export const Pager: React.FC<PagerProps> = ({ children, tabs }) => {
       event.ctrlKey ||
       event.shiftKey ||
       event.altKey
-    ) {
+    )
       return;
-    }
-
-    if (isSamePath(route, pathname)) {
-      event.preventDefault();
-      setOpen((o) => !o);
-      return;
-    }
-
     event.preventDefault();
-    resetContentScroll();
-    setOpen(true);
-
-    router.push(route, { scroll: false });
+    if (pathname === route) {
+      scrollToPosition(folderPosition(), true);
+    } else {
+      focusAfterNavigation.current = true;
+      router.push(route, { scroll: false });
+    }
   };
 
   return (
-    <div className={pagerVariants({ open })} ref={pagerRef}>
-      <div className={styles.tabs}>
-        {tabs.map((tab) => (
-          <Tab
-            key={tab.route}
-            route={tab.route}
-            onTabSwitch={handleTabSwitch}
-            active={isSamePath(tab.route, pathname)}
-          >
-            {tab.label}
-          </Tab>
-        ))}
+    <div className={styles.shell}>
+      <a
+        href="#folder-content"
+        className={styles.skip}
+        onClick={(event) => {
+          event.preventDefault();
+          scrollToPosition(folderPosition(), true);
+        }}
+      >
+        Skip to content
+      </a>
+      <div
+        className={styles.profile}
+        inert={profileCovered}
+        aria-hidden={profileCovered || undefined}
+      >
+        {profile}
       </div>
-
-      <div className={styles.content_wrapper} ref={contentWrapperRef}>
-        <section className={styles.content}>{children}</section>
+      <div className={styles.spacer} aria-hidden="true" />
+      <div className={styles.archive} ref={archiveRef}>
+        <nav className={styles.tabs} aria-label="Portfolio" ref={navRef}>
+          {tabs.map((tab) => {
+            const selected =
+              pathname === tab.route ||
+              (pathname === '/' && tab.route === '/about');
+            return (
+              <a
+                key={tab.route}
+                href={tab.route}
+                className={cn(
+                  styles.tab,
+                  selected ? styles.selected : undefined,
+                )}
+                aria-current={selected ? 'page' : undefined}
+                onClick={(event) => handleTabClick(event, tab.route)}
+              >
+                {tab.label}
+              </a>
+            );
+          })}
+        </nav>
+        <div className={styles.surface}>
+          <main
+            id="folder-content"
+            ref={contentRef}
+            tabIndex={-1}
+            className={styles.content}
+          >
+            {children}
+            <Footer />
+          </main>
+        </div>
       </div>
     </div>
   );
 };
-
-const pagerVariants = cva(styles.container, {
-  variants: {
-    open: {
-      true: styles.container_open,
-      false: styles.container_close,
-    },
-  },
-});
-
-type TabProps = React.PropsWithChildren<{
-  route: string;
-  active?: boolean;
-  onTabSwitch: (
-    route: string,
-    event: React.MouseEvent<HTMLAnchorElement>
-  ) => void;
-}>;
-
-const Tab: React.FC<TabProps> = ({ children, route, active, onTabSwitch }) => {
-  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    onTabSwitch(route, event);
-  };
-
-  return (
-    <a
-      href={route}
-      className={tabVariants({ active })}
-      onClick={handleClick}
-    >
-      {children}
-    </a>
-  );
-};
-
-const tabVariants = cva(styles.tab, {
-  variants: {
-    active: {
-      true: styles.tab_active,
-    },
-  },
-});

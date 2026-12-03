@@ -7,5 +7,5 @@ export * from './section';
 export * from './talk-balloon';
 export * from './section-heading';
 export * from './jobs-list';
-export * from './projects-list.module.scss';
+export * from './projects-list';
 export * from './pager';

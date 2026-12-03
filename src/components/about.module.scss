@@ -1,0 +1,96 @@
+.sectionHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 16px;
+}
+.sectionHeading h1 {
+  font:
+    400 20px/32px var(--font-press-start),
+    monospace;
+  color: #000;
+}
+.sectionHeading span {
+  font:
+    400 13px/20px var(--font-mono),
+    monospace;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.background {
+  display: flex;
+  gap: 80px;
+  padding: 48px 0 56px;
+}
+.background section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+}
+.background h2 {
+  font:
+    400 16px/28px var(--font-press-start),
+    monospace;
+  color: var(--blue);
+}
+.degree {
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 500;
+  color: #000;
+}
+.school {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    400 14px/22px var(--font-mono),
+    monospace;
+  color: var(--muted);
+}
+.school a {
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 22px;
+}
+.interests p {
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--muted);
+}
+@media (max-width: 700px) {
+  .sectionHeading {
+    padding: 0 0 8px;
+  }
+  .sectionHeading h1 {
+    font-size: 18px;
+    line-height: 28px;
+  }
+  .sectionHeading span {
+    font-size: 12px;
+  }
+  .background {
+    flex-direction: column;
+    gap: 32px;
+    padding: 32px 0 40px;
+  }
+  .background section {
+    gap: 12px;
+  }
+  .school a {
+    min-height: 44px;
+  }
+  .interests p {
+    font-size: 16px;
+    line-height: 26px;
+  }
+}
+@media (max-width: 359px) {
+  .sectionHeading {
+    flex-wrap: wrap;
+  }
+}

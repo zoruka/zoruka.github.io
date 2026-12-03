@@ -1,17 +1,23 @@
 .link {
-  padding: 0 10px;
-
-  svg {
-    font-size: 2.3rem;
-    fill: var(--light);
-    filter: drop-shadow(0 0 3px #000);
-
-    transition: all 500ms ease-out;
-  }
-
-  &:hover {
-    svg {
-      fill: var(--blue);
-    }
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 37px;
+  height: 37px;
+}
+.link svg {
+  font-size: 37px;
+  width: 37px;
+  height: 37px;
+  fill: var(--light);
+  transition: fill 150ms ease-in-out;
+}
+.link:hover svg {
+  fill: var(--blue);
+}
+@media (pointer: coarse) {
+  .link {
+    min-width: 44px;
+    min-height: 44px;
   }
 }

@@ -1,25 +1,45 @@
 .container {
   position: relative;
+  width: 100%;
+  padding: 24px 12.8px;
+  text-align: center;
+}
+.value {
   display: flex;
   justify-content: center;
   align-items: center;
-
-  padding: 1.5rem 0.8rem;
-
-  span {
-    font-size: 1.2em;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  gap: 20px;
+  font-size: 19.2px;
+  line-height: 20px;
+}
+.label {
+  position: absolute;
+  font-size: 9.6px;
+  line-height: 10px;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+@media (max-width: 700px) {
+  .value {
+    font-size: 14.4px;
   }
-
-  label {
-    position: absolute;
-    font-size: 0.6rem;
-    left: 0;
-    right: 0;
-    bottom: 0.5rem;
-    text-transform: uppercase;
-    color: var(--blue);
+}
+@media (max-width: 359px) {
+  .value {
+    font-size: 12px;
+  }
+}
+@media (max-height: 700px) {
+  .container {
+    padding: 18px 8px;
+  }
+  .value {
+    font-size: 14.4px;
+  }
+  .label {
+    bottom: 4px;
   }
 }
