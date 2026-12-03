@@ -1,4 +1,3 @@
-import { About } from '@/components/about';
 export default function HomePage() {
-  return <About />;
+  return null; // The shared layout renders the selected folder.
 }

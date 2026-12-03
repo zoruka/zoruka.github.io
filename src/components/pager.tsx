@@ -8,17 +8,17 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Footer } from './footer';
 import { cn } from '@/utils';
 import styles from './pager.module.scss';
 
-type Tab = { route: string; label: string };
-type PagerProps = { children: ReactNode; profile: ReactNode; tabs: Tab[] };
+type Tab = { route: string; label: string; content: ReactNode };
+type PagerProps = { profile: ReactNode; tabs: Tab[] };
 
-export const Pager = ({ children, profile, tabs }: PagerProps) => {
+export const Pager = ({ profile, tabs }: PagerProps) => {
   const pathname = (usePathname() ?? '/').replace(/\/$/, '') || '/';
-  const router = useRouter();
+  const selectedTab = tabs.find((tab) => tab.route === pathname) ?? tabs[0];
   const archiveRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLElement>(null);
@@ -28,6 +28,13 @@ export const Pager = ({ children, profile, tabs }: PagerProps) => {
   const initializedRef = useRef(false);
   const focusAfterNavigation = useRef(false);
   const [profileCovered, setProfileCovered] = useState(false);
+
+  useEffect(() => {
+    document.title =
+      pathname === '/'
+        ? 'Felipe Mendes · Software Engineer'
+        : `${selectedTab.label} · Felipe Mendes`;
+  }, [pathname, selectedTab.label]);
 
   const cancelScroll = useCallback(() => {
     cancelAnimationFrame(animationRef.current);
@@ -232,7 +239,9 @@ export const Pager = ({ children, profile, tabs }: PagerProps) => {
       scrollToPosition(folderPosition(), true);
     } else {
       focusAfterNavigation.current = true;
-      router.push(route, { scroll: false });
+      // Both folders are included in the static page. Change the URL without
+      // requesting a server-rendered route from the static host.
+      window.history.pushState(null, '', route);
     }
   };
 
@@ -259,9 +268,7 @@ export const Pager = ({ children, profile, tabs }: PagerProps) => {
       <div className={styles.archive} ref={archiveRef}>
         <nav className={styles.tabs} aria-label="Portfolio" ref={navRef}>
           {tabs.map((tab) => {
-            const selected =
-              pathname === tab.route ||
-              (pathname === '/' && tab.route === '/about');
+            const selected = tab === selectedTab;
             return (
               <a
                 key={tab.route}
@@ -285,7 +292,7 @@ export const Pager = ({ children, profile, tabs }: PagerProps) => {
             tabIndex={-1}
             className={styles.content}
           >
-            {children}
+            {selectedTab.content}
             <Footer />
           </main>
         </div>

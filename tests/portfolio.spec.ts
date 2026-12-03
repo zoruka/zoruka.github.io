@@ -119,6 +119,63 @@ test('tabs open folders, keep active clicks open, and support browser history', 
   await expect(tab(page, 'About')).toHaveAttribute('aria-current', 'page');
 });
 
+test('switching open folders preserves the document and scroll position on a static host', async ({
+  page,
+}) => {
+  await page.goto('/about');
+  await folderIsOpen(page);
+  await page.waitForTimeout(100); // Let the initial opening animation finish.
+  const position = await scrollY(page);
+  const originalNav = await page
+    .getByRole('navigation', { name: 'Portfolio' })
+    .elementHandle();
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (
+      request.isNavigationRequest() ||
+      request.resourceType() === 'fetch'
+    ) {
+      requests.push(request.url());
+    }
+  });
+  await page.evaluate(() => {
+    const state = window as Window & { lowestScroll: number };
+    state.lowestScroll = window.scrollY;
+    window.addEventListener('scroll', () => {
+      state.lowestScroll = Math.min(state.lowestScroll, window.scrollY);
+    });
+  });
+
+  const checkFolder = async (name: string, heading: string) => {
+    await expect(tab(page, name)).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      heading,
+    );
+    await expect(page).toHaveTitle(`${name} · Felipe Mendes`);
+    await folderIsOpen(page);
+    await page.waitForTimeout(600); // Detect delayed reloads or opening animations.
+    expect(
+      await originalNav!.evaluate(
+        (nav) => nav === document.querySelector('nav'),
+      ),
+    ).toBe(true);
+    expect(
+      await page.evaluate(
+        () => (window as Window & { lowestScroll: number }).lowestScroll,
+      ),
+    ).toBeGreaterThanOrEqual(position - 1);
+    expect(requests).toEqual([]);
+  };
+
+  await tab(page, 'Projects').click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await checkFolder('Projects', 'WalletConnect Pay');
+  await tab(page, 'About').click();
+  await checkFolder('About', 'Experience');
+  await tab(page, 'Projects').click();
+  await checkFolder('Projects', 'WalletConnect Pay');
+});
+
 test('content includes the approved roles, dates, work locations, and source links', async ({
   page,
 }) => {
